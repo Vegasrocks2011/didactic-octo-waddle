@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refraction — Year 8 Physics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;
+  --bg2:#0e1118;
+  --bg3:#151a26;
+  --surface:#1a2035;
+  --border:#2a3350;
+  --border2:#3a4870;
+  --cyan:#00d4ff;
+  --cyan-dim:#0099bb;
+  --cyan-glow:rgba(0,212,255,0.15);
+  --amber:#ffb347;
+  --amber-dim:#cc8a2a;
+  --green:#39e09b;
+  --green-dim:#1a9960;
+  --red:#ff6b6b;
+  --purple:#a78bfa;
+  --text:#e8eaf0;
+  --text2:#8892aa;
+  --text3:#4a5570;
+  --serif:'Syne',sans-serif;
+  --body:'Instrument Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden}
+
+/* ── SECTION SYSTEM ── */
+.lesson{width:100vw;height:100vh;display:flex;flex-direction:column}
+.section{display:none;flex:1;flex-direction:column;overflow:hidden}
+.section.active{display:flex}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;padding:.6rem 1.5rem;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  gap:1rem;flex-shrink:0;
+}
+.topbar-title{font-family:var(--serif);font-size:.95rem;font-weight:700;color:var(--cyan);letter-spacing:.05em}
+.topbar-section{font-size:.75rem;color:var(--text3);font-family:var(--mono);flex:1}
+.progress-track{flex:1;height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--cyan);border-radius:3px;transition:width .4s ease}
+.nav-btns{display:flex;gap:.5rem}
+.nb{
+  padding:.35rem .9rem;border-radius:.4rem;border:1px solid var(--border2);
+  background:transparent;color:var(--text2);font-family:var(--body);font-size:.8rem;
+  cursor:pointer;transition:all .2s;
+}
+.nb:hover{background:var(--surface);color:var(--text);border-color:var(--cyan)}
+.nb:disabled{opacity:.25;cursor:default}
+.nb.primary{background:var(--cyan);color:var(--bg);border-color:var(--cyan);font-weight:500}
+.nb.primary:hover{background:#33ddff}
+.sec-counter{font-family:var(--mono);font-size:.75rem;color:var(--text3);min-width:3rem;text-align:right}
+
+/* ── SECTION CONTENT ── */
+.sec-inner{flex:1;overflow-y:auto;padding:2rem 2.5rem 2rem;display:flex;flex-direction:column;gap:1.5rem}
+.sec-inner::-webkit-scrollbar{width:4px}
+.sec-inner::-webkit-scrollbar-track{background:transparent}
+.sec-inner::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── TYPOGRAPHY ── */
+.sec-eyebrow{font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:.3rem}
+.sec-h1{font-family:var(--serif);font-size:2.6rem;font-weight:800;line-height:1.1;color:var(--text)}
+.sec-h2{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--text)}
+.sec-h3{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--text)}
+.body-text{font-size:.95rem;line-height:1.7;color:var(--text2)}
+.highlight{color:var(--cyan)}
+.hl-amber{color:var(--amber)}
+.hl-green{color:var(--green)}
+
+/* ── CARDS ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem 1.5rem}
+.card-cyan{border-color:var(--cyan-dim);background:rgba(0,212,255,0.04)}
+.card-amber{border-color:var(--amber-dim);background:rgba(255,179,71,0.05)}
+.card-green{border-color:var(--green-dim);background:rgba(57,224,155,0.05)}
+.card-red{border-color:#993333;background:rgba(255,107,107,0.05)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+/* ── HOOK SECTION ── */
+#s1{background:var(--bg)}
+.hero-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;flex:1;padding:2rem 3rem}
+.hero-text .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem}
+.hero-text h1{font-family:var(--serif);font-size:3.8rem;font-weight:800;line-height:1.05;color:var(--text);margin-bottom:1rem}
+.hero-text h1 span{color:var(--cyan)}
+.hero-text p{font-size:1rem;color:var(--text2);line-height:1.7;max-width:460px}
+.obj-list{margin-top:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+.obj-item{display:flex;align-items:center;gap:.75rem;font-size:.88rem;color:var(--text2)}
+.obj-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+.hook-visual{display:flex;align-items:center;justify-content:center}
+.recall-box{
+  background:var(--surface);border:1px solid var(--border2);border-radius:1rem;
+  padding:1.5rem;width:100%;
+}
+.recall-box h3{font-family:var(--serif);font-size:1.1rem;color:var(--amber);margin-bottom:1rem}
+.recall-q{display:flex;flex-direction:column;gap:.75rem}
+.rq{
+  background:var(--bg2);border:1px solid var(--border);border-radius:.5rem;
+  padding:.75rem 1rem;font-size:.85rem;color:var(--text2);cursor:pointer;
+  transition:all .2s;
+}
+.rq:hover{border-color:var(--amber-dim);color:var(--text)}
+.rq.revealed{border-color:var(--green-dim);color:var(--green)}
+
+/* ── PHENOMENON SECTION ── */
+.phenom-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+.phenom-canvas-wrap{
+  background:var(--bg2);border:1px solid var(--border);border-radius:.75rem;overflow:hidden;
+}
+
+/* ── MAIN SIMULATION ── */
+#simCanvas{display:block;cursor:crosshair;touch-action:none}
+.sim-layout{display:grid;grid-template-columns:1fr 320px;gap:1rem;flex:1;min-height:0}
+.sim-left{display:flex;flex-direction:column;gap:.75rem;min-height:0}
+.sim-canvas-wrap{
+  flex:1;background:var(--bg2);border:1px solid var(--border);
+  border-radius:.75rem;overflow:hidden;position:relative;min-height:0;
+}
+.sim-hud{
+  position:absolute;top:.75rem;left:.75rem;
+  background:rgba(7,9,15,0.85);border:1px solid var(--border2);
+  border-radius:.5rem;padding:.6rem .9rem;
+  font-family:var(--mono);font-size:.75rem;
+  display:flex;flex-direction:column;gap:.3rem;pointer-events:none;
+}
+.hud-row{display:flex;gap:.75rem;align-items:center}
+.hud-label{color:var(--text3)}
+.hud-val{font-weight:600}
+.sim-right{display:flex;flex-direction:column;gap:.75rem;overflow-y:auto}
+.sim-right::-webkit-scrollbar{width:3px}
+.sim-right::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* controls */
+.ctrl-section{background:var(--bg3);border:1px solid var(--border);border-radius:.65rem;padding:1rem}
+.ctrl-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem}
+.mat-btn{
+  width:100%;text-align:left;padding:.5rem .75rem;border-radius:.4rem;
+  border:1px solid var(--border);background:var(--bg2);
+  color:var(--text2);font-size:.82rem;cursor:pointer;transition:all .2s;
+  margin-bottom:.35rem;font-family:var(--body);
+}
+.mat-btn:last-child{margin-bottom:0}
+.mat-btn:hover{border-color:var(--border2);color:var(--text)}
+.mat-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,0.08)}
+.angle-row{display:flex;align-items:center;gap:.6rem}
+.angle-row label{font-size:.8rem;color:var(--text2);white-space:nowrap}
+.angle-row input[type=range]{flex:1;accent-color:var(--cyan)}
+.angle-val{font-family:var(--mono);font-size:.82rem;color:var(--cyan);min-width:3rem;text-align:right}
+
+.obs-list{display:flex;flex-direction:column;gap:.4rem}
+.obs-item{
+  display:flex;align-items:flex-start;gap:.5rem;
+  padding:.5rem .75rem;background:var(--bg2);border-radius:.4rem;
+  border:1px solid transparent;font-size:.8rem;color:var(--text3);
+  transition:all .4s;
+}
+.obs-item.lit{border-color:var(--green-dim);color:var(--green);background:rgba(57,224,155,0.06)}
+.obs-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;margin-top:4px;transition:background .4s}
+.obs-item.lit .obs-dot{background:var(--green)}
+
+/* ── WHY SECTION ── */
+.why-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.analogy-canvas{background:var(--bg2);border:1px solid var(--border);border-radius:.75rem;overflow:hidden}
+.step-flow{display:flex;flex-direction:column;gap:.75rem}
+.step-card{
+  display:flex;gap:1rem;align-items:flex-start;
+  padding:.85rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:.6rem;
+  cursor:pointer;transition:all .25s;
+}
+.step-card:hover,.step-card.active{border-color:var(--cyan);background:rgba(0,212,255,0.04)}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.75rem;color:var(--text3);flex-shrink:0;
+  transition:all .25s;
+}
+.step-card.active .step-num{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}
+.step-text h4{font-size:.88rem;font-weight:500;color:var(--text);margin-bottom:.2rem}
+.step-text p{font-size:.8rem;color:var(--text2);line-height:1.5}
+
+/* ── VOCAB SECTION ── */
+.vocab-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.vocab-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:.65rem;
+  overflow:hidden;cursor:pointer;transition:border-color .2s;
+}
+.vocab-card:hover{border-color:var(--border2)}
+.vocab-term{
+  padding:.75rem 1rem;font-family:var(--serif);font-size:1.05rem;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.vocab-def{
+  padding:.6rem 1rem .8rem;font-size:.82rem;color:var(--text2);line-height:1.5;
+  border-top:1px solid var(--border);display:none;
+}
+.vocab-card.open .vocab-def{display:block}
+.vocab-flip{font-size:.75rem;color:var(--text3)}
+
+/* ── QUIZ ── */
+.quiz-flow{display:flex;flex-direction:column;gap:1.5rem;max-width:700px;margin:0 auto;width:100%}
+.q-card{background:var(--bg3);border:1px solid var(--border);border-radius:.75rem;padding:1.5rem}
+.q-text{font-size:1rem;color:var(--text);line-height:1.5;margin-bottom:1rem}
+.q-opts{display:flex;flex-direction:column;gap:.5rem}
+.q-opt{
+  padding:.65rem 1rem;border:1px solid var(--border);border-radius:.45rem;
+  background:var(--bg2);color:var(--text2);font-size:.88rem;
+  cursor:pointer;text-align:left;font-family:var(--body);transition:all .2s;
+}
+.q-opt:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+.q-opt.correct{border-color:var(--green);background:rgba(57,224,155,0.1);color:var(--green)}
+.q-opt.wrong{border-color:var(--red);background:rgba(255,107,107,0.1);color:var(--red)}
+.q-opt.reveal{border-color:var(--green);color:var(--green)}
+.q-feedback{font-size:.82rem;margin-top:.6rem;min-height:1rem;font-family:var(--mono)}
+.tf-row{display:flex;gap:.75rem}
+.tf-btn{
+  flex:1;padding:.65rem;border:1px solid var(--border);border-radius:.45rem;
+  background:var(--bg2);color:var(--text2);font-size:.95rem;font-weight:600;
+  cursor:pointer;font-family:var(--body);transition:all .2s;
+}
+.tf-btn:hover{border-color:var(--border2);color:var(--text)}
+.q-prog{display:flex;gap:.4rem;margin-bottom:1rem}
+.qp{height:4px;flex:1;border-radius:2px;background:var(--border)}
+.qp.correct{background:var(--green)}
+.qp.wrong{background:var(--red)}
+.qp.current{background:var(--cyan)}
+.score-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:.75rem;
+  padding:2.5rem;text-align:center;
+}
+.score-big{font-family:var(--serif);font-size:3.5rem;font-weight:800;color:var(--cyan)}
+.fill-inp{
+  width:100%;padding:.55rem .85rem;background:var(--bg2);
+  border:1px solid var(--border);border-radius:.45rem;
+  color:var(--text);font-family:var(--mono);font-size:.9rem;outline:none;
+  transition:border-color .2s;
+}
+.fill-inp:focus{border-color:var(--cyan)}
+.check-btn{
+  margin-top:.5rem;padding:.4rem 1rem;background:var(--cyan);color:var(--bg);
+  border:none;border-radius:.4rem;font-family:var(--body);font-size:.82rem;
+  font-weight:600;cursor:pointer;transition:opacity .2s;
+}
+.check-btn:hover{opacity:.85}
+
+/* ── EXIT ── */
+.exit-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.exit-textarea{
+  width:100%;min-height:120px;padding:.85rem 1rem;
+  background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;
+  color:var(--text);font-family:var(--body);font-size:.9rem;resize:vertical;outline:none;
+}
+.exit-textarea:focus{border-color:var(--cyan)}
+.star-row{display:flex;gap:.5rem;font-size:2rem}
+.star{cursor:pointer;transition:transform .15s;color:var(--text3)}
+.star.lit{color:var(--amber)}
+.star:hover{transform:scale(1.2)}
+
+/* ── SCENARIO CARDS ── */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.sc-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:.65rem;
+  padding:1rem;cursor:pointer;transition:all .25s;text-align:center;
+}
+.sc-card:hover{border-color:var(--cyan-dim);transform:translateY(-2px)}
+.sc-icon{font-size:2rem;margin-bottom:.5rem}
+.sc-name{font-size:.85rem;font-weight:500;color:var(--text);margin-bottom:.25rem}
+.sc-desc{font-size:.75rem;color:var(--text2);line-height:1.4}
+
+@media(max-width:700px){
+  .hero-layout,.phenom-grid,.why-layout,.grid-2,.sim-layout,.exit-layout{grid-template-columns:1fr}
+  .sec-h1{font-size:2rem}
+  .hero-text h1{font-size:2.4rem}
+  .sec-inner{padding:1rem 1rem 1rem}
+  .vocab-grid{grid-template-columns:1fr}
+  .scenario-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="lesson">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">REFRACTION</div>
+  <div class="topbar-section" id="secLabel">Year 8 Physics · Light</div>
+  <div class="progress-track"><div class="progress-fill" id="progFill" style="width:12.5%"></div></div>
+  <div class="nav-btns">
+    <button class="nb" id="prevBtn" onclick="go(-1)" disabled>← back</button>
+    <button class="nb primary" id="nextBtn" onclick="go(1)">next →</button>
+  </div>
+  <div class="sec-counter" id="secCount">1 / 8</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 1 — HOOK + RECALL
+══════════════════════════════════════ -->
+<div class="section active" id="s1">
+  <div class="hero-layout">
+    <div class="hero-text">
+      <div class="eyebrow">Year 8 Physics · Lesson 2 of Light</div>
+      <h1>Light<br>doesn't<br>always go<br><span>straight.</span></h1>
+      <p class="body-text">You already know light reflects. Today you'll discover what happens when light <em>crosses into a different material</em> — and why a swimming pool looks shallower than it really is.</p>
+      <div class="obj-list">
+        <div class="obj-item"><div class="obj-dot"></div><span>Describe what refraction is and when it happens</span></div>
+        <div class="obj-item"><div class="obj-dot"></div><span>Explain why light bends at a boundary</span></div>
+        <div class="obj-item"><div class="obj-dot"></div><span>Predict which way a ray bends for different materials</span></div>
+        <div class="obj-item"><div class="obj-dot"></div><span>Use scientific vocabulary correctly: normal, angle of incidence, angle of refraction</span></div>
+      </div>
+    </div>
+    <div class="hook-visual">
+      <div class="recall-box">
+        <h3>⚡ Quick recall — last lesson</h3>
+        <p style="font-size:.8rem;color:var(--text3);margin-bottom:.8rem;">Click each question to reveal the answer</p>
+        <div class="recall-q">
+          <div class="rq" onclick="revealRQ(this,'The angle of incidence equals the angle of reflection — both measured from the normal.')">
+            What is the law of reflection?
+          </div>
+          <div class="rq" onclick="revealRQ(this,'An imaginary dashed line drawn at 90° to the surface at the point where the ray hits.')">
+            What is the normal?
+          </div>
+          <div class="rq" onclick="revealRQ(this,'From the incident ray to the normal (not the surface!).')">
+            How do you measure the angle of incidence?
+          </div>
+          <div class="rq" onclick="revealRQ(this,'Light bouncing back from a surface — e.g. mirrors, calm water, shiny objects.')">
+            Name one real-world example of reflection.
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding:.75rem;background:var(--bg2);border-radius:.5rem;border:1px solid var(--border);">
+          <p style="font-size:.8rem;color:var(--amber);">🔎 Today's question: <span style="color:var(--text2);">Why does a straw look bent in a glass of water?</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 2 — PHENOMENON
+══════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">What are we investigating?</div>
+      <div class="sec-h1">The bent straw</div>
+    </div>
+    <div class="phenom-grid">
+      <div>
+        <div class="body-text" style="margin-bottom:1rem;">Look at the animation. The straw isn't actually bent — but it <em>looks</em> bent. This happens because light changes direction when it moves from water into air.</div>
+        <div class="card card-cyan" style="margin-bottom:.75rem;">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.15em;color:var(--cyan);margin-bottom:.4rem;">DEFINITION</div>
+          <div style="font-family:var(--serif);font-size:1.3rem;color:var(--text);margin-bottom:.3rem;">Refraction</div>
+          <div style="font-size:.88rem;color:var(--text2);line-height:1.55;">The <span class="highlight">bending of light</span> as it passes from one transparent material into another. It happens because light travels at <span class="highlight">different speeds</span> in different materials.</div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-amber">
+            <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--amber);margin-bottom:.3rem;">WHEN IT HAPPENS</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.5;">When light crosses a <span class="hl-amber">boundary</span> between two materials with different optical densities — e.g. air → glass, water → air.</div>
+          </div>
+          <div class="card card-green">
+            <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--green);margin-bottom:.3rem;">WHEN IT DOESN'T</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.5;">If light hits the boundary at <span class="hl-green">exactly 0°</span> (straight on, along the normal) it passes through without bending.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="phenom-canvas-wrap">
+          <canvas id="phenomCanvas" width="400" height="320" style="display:block;width:100%;"></canvas>
+        </div>
+        <div style="margin-top:.75rem;" class="scenario-grid">
+          <div class="sc-card" onclick="showPhenom('straw')">
+            <div class="sc-icon">🥤</div>
+            <div class="sc-name">Bent straw</div>
+            <div class="sc-desc">Straw in water looks broken</div>
+          </div>
+          <div class="sc-card" onclick="showPhenom('pool')">
+            <div class="sc-icon">🏊</div>
+            <div class="sc-name">Shallow pool</div>
+            <div class="sc-desc">Pool appears less deep</div>
+          </div>
+          <div class="sc-card" onclick="showPhenom('diamond')">
+            <div class="sc-icon">💎</div>
+            <div class="sc-name">Diamond sparkle</div>
+            <div class="sc-desc">Light bending inside a gem</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 3 — VOCABULARY
+══════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">Key language</div>
+      <div class="sec-h1">Words you need</div>
+      <div class="body-text">Click each term to reveal its definition. You already know some of these from the reflection lesson.</div>
+    </div>
+    <div style="position:relative;">
+      <canvas id="vocabDiagram" width="800" height="220" style="display:block;width:100%;border-radius:.65rem;background:var(--bg2);border:1px solid var(--border);"></canvas>
+    </div>
+    <div class="vocab-grid">
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:var(--cyan);">Incident ray <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">The ray of light travelling <strong>towards</strong> the boundary between two materials. Draw it with an arrow pointing at the surface. ✓ From reflection — same word, same meaning!</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:var(--amber);">Refracted ray <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">The ray of light that has passed <strong>through</strong> the boundary and changed direction. Draw it with an arrow pointing away from the boundary into the new material.</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:#aab4cc;">The normal <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">An imaginary <strong>dashed line at 90°</strong> to the surface at the point where the ray enters. ✓ From reflection — identical definition. Both angles are measured from this line.</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:var(--green);">Angle of refraction <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">The angle between the <strong>refracted ray</strong> and the <strong>normal</strong> on the other side of the boundary. Labelled <em>r</em>. Unlike reflection, this is NOT equal to the angle of incidence!</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:var(--purple);">Optical density <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">How much a material <strong>slows light down</strong>. A more optically dense material (like glass) slows light more. This is what causes refraction — not the physical density of the material.</div>
+      </div>
+      <div class="vocab-card" onclick="toggleVocab(this)">
+        <div class="vocab-term" style="color:var(--red);">Boundary <span class="vocab-flip">▾</span></div>
+        <div class="vocab-def">The <strong>interface</strong> (meeting point) between two different transparent materials — e.g. the surface of water, or the face of a glass block. This is where refraction happens.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 4 — MAIN SIMULATION
+══════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="sec-inner" style="gap:.75rem;">
+    <div style="display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;">
+      <div>
+        <div class="sec-eyebrow">Interactive simulation</div>
+        <div class="sec-h2">Explore refraction yourself</div>
+      </div>
+      <div style="font-size:.8rem;color:var(--text3);">Drag the slider · switch materials · spot the pattern</div>
+    </div>
+    <div class="sim-layout" style="flex:1;min-height:0;">
+      <div class="sim-left">
+        <div class="sim-canvas-wrap">
+          <canvas id="simCanvas"></canvas>
+          <div class="sim-hud">
+            <div class="hud-row">
+              <span class="hud-label">angle of incidence</span>
+              <span class="hud-val" id="hudI" style="color:var(--cyan);">40°</span>
+            </div>
+            <div class="hud-row">
+              <span class="hud-label">angle of refraction</span>
+              <span class="hud-val" id="hudR" style="color:var(--amber);">26°</span>
+            </div>
+            <div class="hud-row">
+              <span class="hud-label">materials</span>
+              <span class="hud-val" id="hudMat" style="color:var(--text2);font-size:.7rem;">air → glass</span>
+            </div>
+          </div>
+        </div>
+        <!-- observation unlocks -->
+        <div class="card" style="padding:.75rem 1rem;">
+          <div class="ctrl-label">Discoveries unlocked as you explore</div>
+          <div class="obs-list" id="obsList">
+            <div class="obs-item" id="obs0"><div class="obs-dot"></div><span>Change the angle of incidence and watch what happens to the refracted ray…</span></div>
+            <div class="obs-item" id="obs1"><div class="obs-dot"></div><span>Going into a denser material (air→glass): the ray bends <strong>towards</strong> the normal</span></div>
+            <div class="obs-item" id="obs2"><div class="obs-dot"></div><span>Going into a less dense material (glass→air): the ray bends <strong>away</strong> from the normal</span></div>
+            <div class="obs-item" id="obs3"><div class="obs-dot"></div><span>At 0° incidence: light passes straight through — no bending!</span></div>
+            <div class="obs-item" id="obs4"><div class="obs-dot"></div><span>Diamond bends light the most — it has the highest refractive index</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-right">
+        <div class="ctrl-section">
+          <div class="ctrl-label">Material pair</div>
+          <button class="mat-btn active" data-mat="air-glass" onclick="setMat(this)">Air → Glass (n=1.5)</button>
+          <button class="mat-btn" data-mat="air-water" onclick="setMat(this)">Air → Water (n=1.33)</button>
+          <button class="mat-btn" data-mat="glass-air" onclick="setMat(this)">Glass → Air (less dense)</button>
+          <button class="mat-btn" data-mat="air-diamond" onclick="setMat(this)">Air → Diamond (n=2.42)</button>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-label">Angle of incidence</div>
+          <div class="angle-row">
+            <label>i =</label>
+            <input type="range" id="angleSlider" min="0" max="80" value="40" step="1" oninput="updateAngle(this.value)">
+            <span class="angle-val" id="angleDisplay">40°</span>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-label">Guided tasks</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem;">
+            <div style="padding:.6rem .75rem;background:var(--bg2);border-radius:.4rem;border:1px solid var(--border);font-size:.78rem;color:var(--text2);line-height:1.4;">
+              <span style="color:var(--cyan);font-weight:600;">Task 1</span><br>
+              Set air→glass. Slowly increase the angle from 0° to 80°. What happens to the refracted angle?
+            </div>
+            <div style="padding:.6rem .75rem;background:var(--bg2);border-radius:.4rem;border:1px solid var(--border);font-size:.78rem;color:var(--text2);line-height:1.4;">
+              <span style="color:var(--amber);font-weight:600;">Task 2</span><br>
+              Switch to glass→air. How does the bending direction change? Can you spot the critical angle?
+            </div>
+            <div style="padding:.6rem .75rem;background:var(--bg2);border-radius:.4rem;border:1px solid var(--border);font-size:.78rem;color:var(--text2);line-height:1.4;">
+              <span style="color:var(--green);font-weight:600;">Task 3</span><br>
+              Compare air→water vs air→diamond at the same angle. Which bends more? Why might that be?
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-label">Record your results</div>
+          <div style="font-size:.75rem;color:var(--text2);margin-bottom:.5rem;">Fill in pairs of angles in your book using the simulation.</div>
+          <table style="width:100%;border-collapse:collapse;font-size:.75rem;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);">
+                <th style="text-align:left;padding:.3rem .4rem;color:var(--text3);font-weight:400;">i (°)</th>
+                <th style="text-align:left;padding:.3rem .4rem;color:var(--cyan);font-weight:400;">r air→glass</th>
+                <th style="text-align:left;padding:.3rem .4rem;color:var(--amber);font-weight:400;">r air→water</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 5 — WHY DOES IT BEND?
+══════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">The explanation</div>
+      <div class="sec-h1">Why does light bend?</div>
+      <div class="body-text">Light travels at different speeds in different materials. This speed change is what causes the bending. The soldiers analogy helps explain why.</div>
+    </div>
+    <div class="why-layout">
+      <div>
+        <div class="analogy-canvas">
+          <canvas id="analogyCanvas" width="440" height="300" style="display:block;width:100%;"></canvas>
+        </div>
+        <div style="margin-top:.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--text2);">
+            <div style="width:20px;height:3px;background:var(--cyan);border-radius:2px;"></div>Fast (air)
+          </div>
+          <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--text2);">
+            <div style="width:20px;height:3px;background:var(--amber);border-radius:2px;"></div>Slow (glass)
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="step-flow" id="stepFlow">
+          <div class="step-card active" onclick="setStep(0,this)">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <h4>Soldiers marching in a line</h4>
+              <p>Imagine a row of soldiers marching diagonally towards a muddy field. They're all walking at the same speed on firm ground (like light in air).</p>
+            </div>
+          </div>
+          <div class="step-card" onclick="setStep(1,this)">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <h4>One side hits the mud first</h4>
+              <p>Because they're marching diagonally, one end of the line hits the mud before the other. That end immediately slows down.</p>
+            </div>
+          </div>
+          <div class="step-card" onclick="setStep(2,this)">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <h4>The line pivots — it bends</h4>
+              <p>The fast end keeps going while the slow end drags. The whole line pivots — it bends towards the normal, just like a refracted ray.</p>
+            </div>
+          </div>
+          <div class="step-card" onclick="setStep(3,this)">
+            <div class="step-num">4</div>
+            <div class="step-text">
+              <h4>Light waves do the same thing</h4>
+              <p>Light waves have a "wavefront" — a row of waves. When they hit a denser material at an angle, one side slows first, and the whole wavefront pivots — bending the ray.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card card-cyan" style="margin-top:.75rem;">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--cyan);margin-bottom:.3rem;">SPEED OF LIGHT IN MATERIALS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;">
+            <div style="text-align:center;padding:.5rem;background:var(--bg2);border-radius:.4rem;">
+              <div style="font-size:.7rem;color:var(--text3);">Air</div>
+              <div style="font-family:var(--mono);font-size:.85rem;color:var(--cyan);">3.0×10⁸</div>
+              <div style="font-size:.65rem;color:var(--text3);">m/s</div>
+            </div>
+            <div style="text-align:center;padding:.5rem;background:var(--bg2);border-radius:.4rem;">
+              <div style="font-size:.7rem;color:var(--text3);">Water</div>
+              <div style="font-family:var(--mono);font-size:.85rem;color:var(--amber);">2.25×10⁸</div>
+              <div style="font-size:.65rem;color:var(--text3);">m/s</div>
+            </div>
+            <div style="text-align:center;padding:.5rem;background:var(--bg2);border-radius:.4rem;">
+              <div style="font-size:.7rem;color:var(--text3);">Glass</div>
+              <div style="font-family:var(--mono);font-size:.85rem;color:var(--green);">2.0×10⁸</div>
+              <div style="font-size:.65rem;color:var(--text3);">m/s</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 6 — PREDICT & APPLY
+══════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">Apply your knowledge</div>
+      <div class="sec-h1">Predict the bend</div>
+      <div class="body-text">Use the two rules you've discovered to predict which way each ray will bend. Click each scenario to check.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" id="predictGrid">
+    </div>
+    <div class="card card-cyan">
+      <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--cyan);margin-bottom:.6rem;">THE TWO RULES — fill these in your notes</div>
+      <div class="grid-2">
+        <div style="padding:.75rem;background:var(--bg2);border-radius:.5rem;border-left:3px solid var(--cyan);">
+          <div style="font-size:.8rem;font-weight:600;color:var(--cyan);margin-bottom:.3rem;">Rule 1: Air → denser material</div>
+          <div style="font-size:.82rem;color:var(--text2);">Ray bends <strong style="color:var(--cyan);">towards</strong> the normal.<br>Angle of refraction &lt; angle of incidence.</div>
+        </div>
+        <div style="padding:.75rem;background:var(--bg2);border-radius:.5rem;border-left:3px solid var(--amber);">
+          <div style="font-size:.8rem;font-weight:600;color:var(--amber);margin-bottom:.3rem;">Rule 2: Denser material → air</div>
+          <div style="font-size:.82rem;color:var(--text2);">Ray bends <strong style="color:var(--amber);">away</strong> from the normal.<br>Angle of refraction &gt; angle of incidence.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 7 — QUIZ
+══════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">Check your understanding</div>
+      <div class="sec-h1">Quick quiz</div>
+    </div>
+    <div class="q-prog" id="qProg"></div>
+    <div id="qContainer" class="quiz-flow"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 8 — EXIT TICKET
+══════════════════════════════════════ -->
+<div class="section" id="s8">
+  <div class="sec-inner">
+    <div>
+      <div class="sec-eyebrow">End of lesson</div>
+      <div class="sec-h1">Exit ticket</div>
+    </div>
+    <div class="exit-layout">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--cyan);margin-bottom:.5rem;">IN YOUR OWN WORDS</div>
+          <p style="font-size:.85rem;color:var(--text2);margin-bottom:.6rem;">Explain what refraction is and why it happens. Use: boundary, speed, optical density, normal.</p>
+          <textarea class="exit-textarea" placeholder="Refraction is…"></textarea>
+        </div>
+        <div class="card">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--cyan);margin-bottom:.5rem;">DRAW IT</div>
+          <p style="font-size:.82rem;color:var(--text2);margin-bottom:.4rem;">In your book: draw a ray of light going from air into glass at 45°. Label the normal, angle of incidence and angle of refraction.</p>
+          <div style="padding:.5rem .75rem;background:var(--bg2);border-radius:.4rem;font-size:.78rem;color:var(--text3);">Remember: which way does it bend? Towards or away from the normal?</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--amber);margin-bottom:.5rem;">HOW CONFIDENT DO YOU FEEL?</div>
+          <div class="star-row" id="exitStars">
+            <span class="star" onclick="setStar(1)">★</span>
+            <span class="star" onclick="setStar(2)">★</span>
+            <span class="star" onclick="setStar(3)">★</span>
+            <span class="star" onclick="setStar(4)">★</span>
+            <span class="star" onclick="setStar(5)">★</span>
+          </div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--text3);" id="starLabel">Click to rate</div>
+        </div>
+        <div class="card card-green">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--green);margin-bottom:.4rem;">NEXT LESSON</div>
+          <p style="font-size:.85rem;color:var(--text2);line-height:1.55;">We'll put numbers to refraction — calculating angles using the <strong style="color:var(--green);">refractive index</strong> and Snell's Law. We'll also explore <strong style="color:var(--green);">total internal reflection</strong> — what makes optical fibres and diamonds special.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:.7rem;font-family:var(--mono);letter-spacing:.1em;color:var(--text3);margin-bottom:.4rem;">HOMEWORK</div>
+          <p style="font-size:.82rem;color:var(--text2);line-height:1.5;">Find one real-world example of refraction you see at home or outside. Write 3–4 sentences: what you see, why refraction causes it, and which direction the light bends.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /lesson -->
+
+<script>
+// ══ NAVIGATION ══
+const sections = document.querySelectorAll('.section');
+const labels = ['Hook & Recall','The Phenomenon','Key Vocabulary','The Simulation','Why Does It Bend?','Predict & Apply','Quiz','Exit Ticket'];
+let cur = 0;
+function go(d){
+  sections[cur].classList.remove('active');
+  cur = Math.max(0,Math.min(sections.length-1,cur+d));
+  sections[cur].classList.add('active');
+  document.getElementById('prevBtn').disabled = cur===0;
+  document.getElementById('nextBtn').disabled = cur===sections.length-1;
+  document.getElementById('secCount').textContent=(cur+1)+' / '+sections.length;
+  document.getElementById('secLabel').textContent=labels[cur];
+  document.getElementById('progFill').style.width=((cur+1)/sections.length*100)+'%';
+  if(cur===1) initPhenom();
+  if(cur===3) initSim();
+  if(cur===4) initAnalogy();
+  if(cur===2) initVocabDiagram();
+  if(cur===5) initPredict();
+  if(cur===6) renderQuiz();
+}
+
+// ══ RECALL ══
+function revealRQ(el,ans){
+  el.textContent=ans;
+  el.classList.add('revealed');
+  el.onclick=null;
+}
+
+// ══ PHENOMENON CANVAS ══
+let phenomMode='straw', phenomAnim=null;
+function showPhenom(m){ phenomMode=m; drawPhenom(); }
+function initPhenom(){
+  drawPhenom();
+}
+function drawPhenom(){
+  const c=document.getElementById('phenomCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0e1118'; ctx.fillRect(0,0,W,H);
+
+  if(phenomMode==='straw'){
+    // water fill
+    ctx.fillStyle='rgba(0,150,255,0.18)'; ctx.fillRect(0,H/2,W,H/2);
+    ctx.strokeStyle='rgba(0,200,255,0.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    // "straw" — appears bent
+    ctx.strokeStyle='#e8eaf0'; ctx.lineWidth=10; ctx.lineCap='round';
+    // above water — angled
+    ctx.beginPath(); ctx.moveTo(W*0.55,H*0.08); ctx.lineTo(W*0.5,H*0.5); ctx.stroke();
+    // below water — shifted due to refraction
+    ctx.beginPath(); ctx.moveTo(W*0.5,H*0.5); ctx.lineTo(W*0.42,H*0.92); ctx.stroke();
+    // ray from eye
+    ctx.strokeStyle='rgba(255,180,0,0.5)'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(W*0.42,H*0.75); ctx.lineTo(W*0.12,H*0.45); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ffb347'; ctx.font='11px Instrument Sans,sans-serif';
+    ctx.fillText('apparent position',8,H*0.42);
+    ctx.fillStyle='rgba(0,212,255,0.7)'; ctx.font='11px Instrument Sans,sans-serif';
+    ctx.fillText('water surface',W*0.02,H*0.5-5);
+  } else if(phenomMode==='pool'){
+    ctx.fillStyle='rgba(0,100,200,0.25)'; ctx.fillRect(0,H*0.35,W,H);
+    ctx.strokeStyle='rgba(0,200,255,0.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,H*0.35); ctx.lineTo(W,H*0.35); ctx.stroke();
+    // pool floor
+    ctx.fillStyle='#1a2a4a'; ctx.fillRect(0,H*0.85,W,H);
+    ctx.strokeStyle='#2a3a6a'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,H*0.85);ctx.lineTo(x+15,H);ctx.stroke();}
+    // real depth line
+    ctx.strokeStyle='rgba(255,107,107,0.6)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(W*0.7,H*0.35); ctx.lineTo(W*0.7,H*0.85); ctx.stroke();
+    ctx.setLineDash([]);
+    // apparent depth line
+    ctx.strokeStyle='rgba(57,224,155,0.7)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(W*0.7,H*0.35); ctx.lineTo(W*0.7,H*0.62); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ff6b6b'; ctx.font='10px Instrument Sans,sans-serif';
+    ctx.fillText('real depth',W*0.72,H*0.62);
+    ctx.fillStyle='#39e09b'; ctx.font='10px Instrument Sans,sans-serif';
+    ctx.fillText('apparent depth',W*0.72,H*0.5);
+  } else {
+    // diamond
+    const cx=W/2,cy=H/2,r=70;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-r);
+    ctx.lineTo(cx+r*0.6,cy-r*0.3);
+    ctx.lineTo(cx+r*0.6,cy+r*0.3);
+    ctx.lineTo(cx,cy+r);
+    ctx.lineTo(cx-r*0.6,cy+r*0.3);
+    ctx.lineTo(cx-r*0.6,cy-r*0.3);
+    ctx.closePath();
+    ctx.fillStyle='rgba(167,139,250,0.15)';
+    ctx.strokeStyle='rgba(167,139,250,0.6)'; ctx.lineWidth=1.5; ctx.fill(); ctx.stroke();
+    // rays inside
+    const rays=[[cx,cy-r,cx+r*0.4,cy+r*0.5],[cx,cy-r,cx-r*0.4,cy+r*0.5],[cx+r*0.6,cy,cx-r*0.6,cy+r*0.2]];
+    const cols=['#00d4ff','#ffb347','#39e09b'];
+    rays.forEach((ray,i)=>{
+      ctx.strokeStyle=cols[i]; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(ray[0],ray[1]); ctx.lineTo(ray[2],ray[3]); ctx.stroke();
+    });
+    ctx.fillStyle='#a78bfa'; ctx.font='11px Instrument Sans,sans-serif';
+    ctx.fillText('total internal reflection creates sparkle',W*0.05,H*0.92);
+  }
+}
+
+// ══ VOCAB DIAGRAM ══
+function initVocabDiagram(){
+  const c=document.getElementById('vocabDiagram');
+  if(!c||c._done)return; c._done=true;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0e1118'; ctx.fillRect(0,0,W,H);
+
+  const bx=W/2, by=H/2+10;
+  // material labels
+  ctx.fillStyle='rgba(0,212,255,0.08)'; ctx.fillRect(0,0,W,by);
+  ctx.fillStyle='rgba(255,179,71,0.06)'; ctx.fillRect(0,by,W,H-by);
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font='500 11px Instrument Sans,sans-serif';
+  ctx.fillText('AIR (less dense — light faster)',20,22);
+  ctx.fillStyle='rgba(255,179,71,0.6)';
+  ctx.fillText('GLASS (more dense — light slower)',20,by+22);
+
+  // boundary
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1.5;
+  ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // normal
+  ctx.strokeStyle='rgba(150,160,180,0.5)'; ctx.lineWidth=1; ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(bx,20); ctx.lineTo(bx,H-15); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(150,160,180,0.6)'; ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText('normal',bx+5,32);
+
+  // incident ray
+  const iAng=42*Math.PI/180, rAng=25*Math.PI/180;
+  const iLen=120, rLen=110;
+  ctx.strokeStyle='#00d4ff'; ctx.lineWidth=2;
+  arrow(ctx,bx-Math.sin(iAng)*iLen,by-Math.cos(iAng)*iLen,bx,by,'#00d4ff',2);
+  // refracted ray
+  arrow(ctx,bx,by,bx+Math.sin(rAng)*rLen,by+Math.cos(rAng)*rLen,'#ffb347',2);
+
+  // angle arcs
+  ctx.strokeStyle='rgba(0,212,255,0.5)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(bx,by,44,-Math.PI/2-iAng,-Math.PI/2); ctx.stroke();
+  ctx.strokeStyle='rgba(255,179,71,0.5)';
+  ctx.beginPath(); ctx.arc(bx,by,44,Math.PI/2,Math.PI/2+rAng); ctx.stroke();
+
+  // labels
+  ctx.fillStyle='#00d4ff'; ctx.font='600 11px Instrument Sans,sans-serif';
+  ctx.fillText('Incident ray',bx-Math.sin(iAng)*iLen-60,by-Math.cos(iAng)*iLen+5);
+  ctx.fillStyle='#ffb347';
+  ctx.fillText('Refracted ray',bx+Math.sin(rAng)*rLen+5,by+Math.cos(rAng)*rLen-5);
+  ctx.fillStyle='rgba(0,212,255,0.7)'; ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText('i',bx-62,by-22);
+  ctx.fillStyle='rgba(255,179,71,0.7)';
+  ctx.fillText('r',bx+52,by+28);
+  ctx.fillStyle='rgba(150,160,180,0.5)'; ctx.font='10px Instrument Sans,sans-serif';
+  ctx.fillText('boundary',bx+12,by-5);
+}
+
+function arrow(ctx,x1,y1,x2,y2,col,lw){
+  const ang=Math.atan2(y2-y1,x2-x1),hl=11;
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*Math.cos(ang-.4),y2-hl*Math.sin(ang-.4));
+  ctx.lineTo(x2-hl*Math.cos(ang+.4),y2-hl*Math.sin(ang+.4));
+  ctx.closePath(); ctx.fill();
+}
+
+// ══ VOCAB TOGGLE ══
+function toggleVocab(el){ el.classList.toggle('open'); }
+
+// ══ MAIN SIMULATION ══
+const matData={
+  'air-glass':  {n:1.50,label:'Air → Glass',   topCol:'rgba(0,180,255,0.12)',  botCol:'rgba(0,212,255,0.06)', topLabel:'AIR',   botLabel:'GLASS',  topN:'n=1.00',botN:'n=1.50'},
+  'air-water':  {n:1.33,label:'Air → Water',   topCol:'rgba(0,180,255,0.12)',  botCol:'rgba(0,100,200,0.18)', topLabel:'AIR',   botLabel:'WATER',  topN:'n=1.00',botN:'n=1.33'},
+  'glass-air':  {n:0.667,label:'Glass → Air',  topCol:'rgba(0,212,255,0.06)',  botCol:'rgba(0,180,255,0.12)', topLabel:'GLASS', botLabel:'AIR',    topN:'n=1.50',botN:'n=1.00'},
+  'air-diamond':{n:2.42,label:'Air → Diamond', topCol:'rgba(0,180,255,0.12)',  botCol:'rgba(167,139,250,0.12)',topLabel:'AIR',  botLabel:'DIAMOND',topN:'n=1.00',botN:'n=2.42'},
+};
+let curMat='air-glass', curAngle=40;
+let simInited=false;
+
+function setMat(el){
+  document.querySelectorAll('.mat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  curMat=el.dataset.mat;
+  if(curMat==='air-diamond') unlockObs(4);
+  if(curMat==='glass-air') unlockObs(2);
+  drawSim();
+}
+function updateAngle(v){
+  curAngle=parseInt(v);
+  document.getElementById('angleDisplay').textContent=v+'°';
+  if(curAngle>5) unlockObs(0);
+  if(curAngle<=2) unlockObs(3);
+  drawSim();
+}
+
+function unlockObs(i){
+  const el=document.getElementById('obs'+i);
+  if(el) el.classList.add('lit');
+  if(i>0) unlockObs(1); // always unlock observation 1 after first interaction
+}
+
+function initSim(){
+  if(simInited)return; simInited=true;
+  const c=document.getElementById('simCanvas');
+  const wrap=c.parentElement;
+  c.width=wrap.offsetWidth||600;
+  c.height=wrap.offsetHeight||400;
+  // populate results table
+  const tb=document.getElementById('resultsBody');
+  [0,20,40,60].forEach(i=>{
+    const rG=Math.round(Math.asin(Math.min(0.999,Math.sin(i*Math.PI/180)/1.5))*180/Math.PI);
+    const rW=Math.round(Math.asin(Math.min(0.999,Math.sin(i*Math.PI/180)/1.33))*180/Math.PI);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="padding:.3rem .4rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.75rem;color:var(--text2);">${i}</td>
+      <td style="padding:.3rem .4rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.75rem;color:var(--cyan);">${rG}</td>
+      <td style="padding:.3rem .4rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.75rem;color:var(--amber);">${rW}</td>`;
+    tb.appendChild(tr);
+  });
+  window.addEventListener('resize',()=>{
+    c.width=wrap.offsetWidth; c.height=wrap.offsetHeight; drawSim();
+  });
+  drawSim();
+}
+
+function calcRefraction(i_deg, n){
+  const i_rad=i_deg*Math.PI/180;
+  const sinR=Math.sin(i_rad)*n;
+  if(Math.abs(sinR)>=1) return null; // TIR
+  return Math.asin(sinR)*180/Math.PI;
+}
+
+function drawSim(){
+  const c=document.getElementById('simCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const m=matData[curMat];
+  const by=H/2, bx=W/2;
+
+  // backgrounds
+  ctx.fillStyle=m.topCol; ctx.fillRect(0,0,W,by);
+  ctx.fillStyle=m.botCol; ctx.fillRect(0,by,W,H-by);
+
+  // material labels
+  ctx.fillStyle='rgba(232,234,240,0.4)'; ctx.font='500 12px Instrument Sans,sans-serif';
+  ctx.fillText(m.topLabel,16,28);
+  ctx.fillText(m.botLabel,16,by+24);
+  ctx.fillStyle='rgba(232,234,240,0.2)'; ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText(m.topN,16,44);
+  ctx.fillText(m.botN,16,by+40);
+
+  // boundary
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1.5;
+  ctx.setLineDash([8,5]); ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // normal
+  ctx.strokeStyle='rgba(150,160,180,0.35)'; ctx.lineWidth=1.5; ctx.setLineDash([8,6]);
+  ctx.beginPath(); ctx.moveTo(bx,by-H*0.4); ctx.lineTo(bx,by+H*0.4); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const rayLen=Math.min(W,H)*0.42;
+  const iRad=curAngle*Math.PI/180;
+
+  // incident ray
+  const ix=bx-Math.sin(iRad)*rayLen;
+  const iy=by-Math.cos(iRad)*rayLen;
+  arrow(ctx,ix,iy,bx,by,'#00d4ff',2.5);
+
+  // refracted or TIR
+  const rDeg=calcRefraction(curAngle, m.n);
+  let hudR;
+  if(rDeg===null){
+    // TIR — reflect instead
+    const rx=bx+Math.sin(iRad)*rayLen;
+    const ry=by-Math.cos(iRad)*rayLen;
+    arrow(ctx,bx,by,rx,ry,'#ff6b6b',2.5);
+    ctx.fillStyle='rgba(255,107,107,0.8)'; ctx.font='600 11px Instrument Sans,sans-serif';
+    ctx.fillText('TOTAL INTERNAL REFLECTION',bx+10,by-15);
+    hudR='TIR';
+  } else {
+    const rRad=rDeg*Math.PI/180;
+    const rx=bx+Math.sin(rRad)*rayLen;
+    const ry=by+Math.cos(rRad)*rayLen;
+    arrow(ctx,bx,by,rx,ry,'#ffb347',2.5);
+
+    // angle arcs
+    const arcR=55;
+    ctx.strokeStyle='rgba(0,212,255,0.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(bx,by,arcR,-Math.PI/2-iRad,-Math.PI/2); ctx.stroke();
+    ctx.strokeStyle='rgba(255,179,71,0.5)';
+    ctx.beginPath(); ctx.arc(bx,by,arcR,Math.PI/2,Math.PI/2+rRad); ctx.stroke();
+
+    // angle labels
+    ctx.font='600 12px Instrument Sans,sans-serif';
+    ctx.fillStyle='rgba(0,212,255,0.9)';
+    const ilx=bx-Math.sin(iRad/2)*(arcR+24)-8;
+    const ily=by-Math.cos(iRad/2)*(arcR+10);
+    ctx.fillText('i='+curAngle+'°',ilx,ily);
+    ctx.fillStyle='rgba(255,179,71,0.9)';
+    const rlx=bx+Math.sin(rRad/2)*(arcR+24)-8;
+    const rly=by+Math.cos(rRad/2)*(arcR+10);
+    ctx.fillText('r='+Math.round(rDeg)+'°',rlx,rly);
+
+    hudR=Math.round(rDeg)+'°';
+    if(curAngle>5) unlockObs(1);
+  }
+
+  document.getElementById('hudI').textContent=curAngle+'°';
+  document.getElementById('hudR').textContent=hudR||'—';
+  document.getElementById('hudMat').textContent=m.label;
+
+  // normal label
+  ctx.fillStyle='rgba(150,160,180,0.5)'; ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillText('normal',bx+5,by-H*0.35);
+}
+
+// ══ ANALOGY ══
+let analogyStep=0;
+function setStep(i,el){
+  analogyStep=i;
+  document.querySelectorAll('.step-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  drawAnalogy();
+}
+function initAnalogy(){
+  drawAnalogy();
+}
+function drawAnalogy(){
+  const c=document.getElementById('analogyCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0e1118'; ctx.fillRect(0,0,W,H);
+
+  const by=H*0.48;
+  // surfaces
+  ctx.fillStyle='rgba(0,212,255,0.05)'; ctx.fillRect(0,0,W,by);
+  ctx.fillStyle='rgba(255,179,71,0.1)'; ctx.fillRect(0,by,W,H-by);
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+  ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font='11px Instrument Sans,sans-serif';
+  ctx.fillText('FAST (air)',10,18);
+  ctx.fillStyle='rgba(255,179,71,0.5)';
+  ctx.fillText('SLOW (glass / mud)',10,by+18);
+
+  const s=analogyStep;
+  // draw soldiers as dots in a diagonal line
+  const numS=6, spacing=32;
+  const ang=35*Math.PI/180;
+  const startX=60, startY=by-20;
+
+  // step 0 & 1: all above boundary
+  for(let i=0;i<numS;i++){
+    const x=startX+i*spacing*Math.cos(ang+Math.PI/2);
+    const y=startY-i*spacing*Math.sin(ang+Math.PI/2);
+    let inMud=s>=1 && i<2;
+    ctx.beginPath();
+    ctx.arc(x,y+(s===0?0:i<2?by-y+12:0),7,0,Math.PI*2);
+    ctx.fillStyle=inMud?'#ffb347':'#00d4ff';
+    ctx.fill();
+    // direction arrows
+    if(s<2){
+      ctx.strokeStyle=inMud?'rgba(255,179,71,0.6)':'rgba(0,212,255,0.6)';
+      ctx.lineWidth=1.5;
+      const spd=inMud?0.5:1;
+      ctx.beginPath();
+      ctx.moveTo(x+(s>=1&&i<2?0:0),y+(s>=1&&i<2?by-y+12:0));
+      ctx.lineTo(x+Math.cos(ang)*20*spd,y-Math.sin(ang)*20*spd+(s>=1&&i<2?by-y+12:0));
+      ctx.stroke();
+    }
+  }
+  if(s>=2){
+    // show bent path
+    ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(startX+100,20); ctx.lineTo(startX+60,by); ctx.stroke();
+    ctx.strokeStyle='rgba(255,179,71,0.5)';
+    ctx.beginPath(); ctx.moveTo(startX+60,by); ctx.lineTo(startX+80,H-15); ctx.stroke();
+    ctx.setLineDash([]);
+    // bend label
+    ctx.fillStyle='rgba(255,179,71,0.8)'; ctx.font='600 11px Instrument Sans,sans-serif';
+    ctx.fillText('line bends → towards normal',startX+90,by+40);
+  }
+  if(s===3){
+    // draw wave analogy
+    ctx.strokeStyle='rgba(0,212,255,0.4)'; ctx.lineWidth=1.5;
+    for(let w=0;w<3;w++){
+      ctx.beginPath();
+      ctx.moveTo(40+w*60,by-90);
+      ctx.lineTo(80+w*60,by-10);
+      ctx.stroke();
+    }
+    ctx.fillStyle='rgba(0,212,255,0.6)'; ctx.font='10px Instrument Sans,sans-serif';
+    ctx.fillText('wavefront',220,by-60);
+  }
+}
+
+// ══ PREDICT ══
+const predictScenarios=[
+  {icon:'🌊',name:'Air → Water',dir:'towards',why:'Water is denser than air — light slows down and bends towards the normal.',angle:45,n:1.33},
+  {icon:'🔬',name:'Glass → Air',dir:'away',why:'Air is less dense — light speeds up and bends away from the normal.',angle:35,n:0.667},
+  {icon:'💎',name:'Air → Diamond',dir:'towards',why:'Diamond is extremely dense — light slows dramatically, big bend towards normal.',angle:40,n:2.42},
+  {icon:'🌊',name:'Water → Air',dir:'away',why:'Air is less dense than water — light speeds up and bends away from normal.',angle:30,n:0.75},
+];
+function initPredict(){
+  const g=document.getElementById('predictGrid');
+  if(g._done)return; g._done=true;
+  predictScenarios.forEach((sc,i)=>{
+    const d=document.createElement('div');
+    d.className='card';
+    d.style.cssText='cursor:pointer;transition:border-color .2s;';
+    d.innerHTML=`
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;">
+        <span style="font-size:1.8rem;">${sc.icon}</span>
+        <div>
+          <div style="font-family:var(--serif);font-size:1rem;color:var(--text);">${sc.name}</div>
+          <div style="font-size:.75rem;color:var(--text3);">Angle of incidence = ${sc.angle}°</div>
+        </div>
+      </div>
+      <canvas id="pc${i}" width="300" height="140" style="display:block;width:100%;border-radius:.4rem;background:var(--bg2);border:1px solid var(--border);"></canvas>
+      <div style="margin-top:.75rem;">
+        <div style="font-size:.8rem;color:var(--text3);margin-bottom:.4rem;">Which way does it bend?</div>
+        <div style="display:flex;gap:.5rem;">
+          <button onclick="checkPredict(${i},'towards',this)" style="flex:1;padding:.4rem;border-radius:.4rem;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:.8rem;cursor:pointer;font-family:var(--body);">Towards normal</button>
+          <button onclick="checkPredict(${i},'away',this)" style="flex:1;padding:.4rem;border-radius:.4rem;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:.8rem;cursor:pointer;font-family:var(--body);">Away from normal</button>
+        </div>
+        <div id="pfb${i}" style="font-size:.78rem;margin-top:.4rem;min-height:.9rem;font-family:var(--mono);"></div>
+      </div>`;
+    g.appendChild(d);
+    setTimeout(()=>drawPredictCanvas(i,sc),50);
+  });
+}
+function drawPredictCanvas(i,sc){
+  const c=document.getElementById('pc'+i);
+  if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0e1118'; ctx.fillRect(0,0,W,H);
+  const by=H/2,bx=W/2;
+  ctx.fillStyle='rgba(0,180,255,0.08)'; ctx.fillRect(0,0,W,by);
+  ctx.fillStyle='rgba(0,180,255,0.04)'; ctx.fillRect(0,by,W,by);
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+  ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(150,160,180,0.25)'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(bx,10); ctx.lineTo(bx,H-10); ctx.stroke(); ctx.setLineDash([]);
+  const iR=sc.angle*Math.PI/180, rLen=70;
+  arrow(ctx,bx-Math.sin(iR)*rLen,by-Math.cos(iR)*rLen,bx,by,'#00d4ff',2);
+  // show ? mark where refracted ray goes
+  ctx.fillStyle='rgba(255,179,71,0.5)'; ctx.font='600 22px Syne,sans-serif';
+  ctx.fillText('?',bx+5,by+48);
+}
+function checkPredict(i,ans,btn){
+  const sc=predictScenarios[i];
+  const correct=ans===sc.dir;
+  const fb=document.getElementById('pfb'+i);
+  btn.style.background=correct?'rgba(57,224,155,0.15)':'rgba(255,107,107,0.15)';
+  btn.style.borderColor=correct?'var(--green)':'var(--red)';
+  btn.style.color=correct?'var(--green)':'var(--red)';
+  fb.textContent=(correct?'✓ ':'✗ ')+sc.why;
+  fb.style.color=correct?'var(--green)':'var(--red)';
+  // draw the ray
+  const c=document.getElementById('pc'+i);
+  if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  const by=H/2,bx=W/2;
+  const iR=sc.angle*Math.PI/180,rLen=70;
+  const rDeg=Math.asin(Math.min(0.999,Math.sin(iR)*Math.abs(sc.n)))*180/Math.PI;
+  const rR=rDeg*Math.PI/180;
+  const rx=sc.dir==='towards'? bx+Math.sin(rR)*rLen : bx+Math.sin(iR*0.7)*rLen*1.2;
+  const ry=sc.dir==='towards'? by+Math.cos(rR)*rLen : by+Math.cos(iR*0.7)*rLen*1.1;
+  arrow(ctx,bx,by,rx,ry,'#ffb347',2);
+}
+
+// ══ QUIZ ══
+const quizData=[
+  {type:'mc',q:'What is refraction?',opts:['Light bouncing off a surface','Light changing direction as it crosses a boundary','Light being absorbed by a material','Light splitting into colours'],ans:1,exp:'Refraction is the bending of light at a boundary between two materials with different optical densities.'},
+  {type:'tf',q:'True or False: Light bends towards the normal when it moves from air into glass.',ans:true,exp:'Correct — moving into a denser material (glass) slows light and bends it towards the normal.'},
+  {type:'mc',q:'A light ray passes from water into air. Which way does it bend?',opts:['Towards the normal','Away from the normal','It does not bend','Straight back the way it came'],ans:1,exp:'Water → air means going into a less dense material. Light speeds up and bends away from the normal.'},
+  {type:'fill',q:'Complete this: Refraction happens because light travels at different _______ in different materials.',ans:'speeds',exp:'Light travels at different speeds — this speed change at the boundary is the cause of refraction.'},
+  {type:'mc',q:'At what angle of incidence does refraction NOT occur (light passes straight through)?',opts:['45°','90°','0°','30°'],ans:2,exp:'At 0° (along the normal), light hits the boundary straight on — no bending occurs.'},
+  {type:'mc',q:'Which material bends light the MOST when light enters from air?',opts:['Water (n=1.33)','Glass (n=1.5)','Diamond (n=2.42)','Ice (n=1.31)'],ans:2,exp:'Diamond has the highest refractive index (n=2.42) — it slows light the most, causing the biggest bend.'},
+];
+let qi=0,qs=0,qa=[];
+function renderQuiz(){
+  const prog=document.getElementById('qProg');
+  if(prog) prog.innerHTML=quizData.map((_,i)=>{
+    let cls='qp';
+    if(i<qi) cls+= qa[i]?' correct':' wrong';
+    else if(i===qi) cls+=' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  const con=document.getElementById('qContainer');
+  if(!con)return;
+  if(qi>=quizData.length){
+    con.innerHTML=`<div class="score-card">
+      <div style="font-size:2.5rem;margin-bottom:.5rem;">${qs>=5?'🎉':qs>=3?'💪':'🔁'}</div>
+      <div class="score-big">${qs} / ${quizData.length}</div>
+      <div style="font-size:.95rem;color:var(--text2);margin-top:.5rem;font-family:var(--body);">${qs===quizData.length?'Perfect — you\'ve got this!':qs>=4?'Strong work — check the ones you missed.':'Review the simulation and try again.'}</div>
+      <button class="check-btn" style="margin-top:1.25rem;font-size:.9rem;" onclick="resetQuiz()">Try again</button>
+    </div>`;
+    return;
+  }
+  const q=quizData[qi];
+  let h=`<div class="q-card"><p class="q-text">Q${qi+1} of ${quizData.length}: ${q.q}</p>`;
+  if(q.type==='mc'){
+    h+=`<div class="q-opts">`+q.opts.map((o,i)=>`<button class="q-opt" onclick="ansQ(${i})">${o}</button>`).join('')+`</div>`;
+  } else if(q.type==='tf'){
+    h+=`<div class="tf-row"><button class="tf-btn" onclick="ansTF(true)">True</button><button class="tf-btn" onclick="ansTF(false)">False</button></div>`;
+  } else {
+    h+=`<input class="fill-inp" id="fi" placeholder="Type your answer…"><br><button class="check-btn" onclick="ansFill()">Check</button>`;
+  }
+  h+=`<div class="q-feedback" id="qfb"></div></div>`;
+  con.innerHTML=h;
+}
+function nextQ(correct){ qa.push(correct); if(correct)qs++; setTimeout(()=>{qi++;renderQuiz();},1800); }
+function ansQ(i){
+  const q=quizData[qi];
+  document.querySelectorAll('.q-opt').forEach(b=>{b.onclick=null;b.disabled=true;});
+  const ok=i===q.ans;
+  document.querySelectorAll('.q-opt')[i].classList.add(ok?'correct':'wrong');
+  if(!ok) document.querySelectorAll('.q-opt')[q.ans].classList.add('reveal');
+  setFB(ok,q.exp); nextQ(ok);
+}
+function ansTF(v){
+  const q=quizData[qi];
+  document.querySelectorAll('.tf-btn').forEach(b=>{b.onclick=null;b.disabled=true;});
+  const ok=v===q.ans;
+  const btn=document.querySelectorAll('.tf-btn')[v?0:1];
+  btn.style.background=ok?'rgba(57,224,155,0.15)':'rgba(255,107,107,0.15)';
+  btn.style.borderColor=ok?'var(--green)':'var(--red)';
+  btn.style.color=ok?'var(--green)':'var(--red)';
+  if(!ok){const ob=document.querySelectorAll('.tf-btn')[v?1:0];ob.style.borderColor='var(--green)';ob.style.color='var(--green)';}
+  setFB(ok,q.exp); nextQ(ok);
+}
+function ansFill(){
+  const inp=document.getElementById('fi');
+  if(!inp)return;
+  const ok=inp.value.trim().toLowerCase()===quizData[qi].ans.toLowerCase();
+  inp.style.borderColor=ok?'var(--green)':'var(--red)';
+  setFB(ok,quizData[qi].exp+(ok?'':' Answer: '+quizData[qi].ans));
+  nextQ(ok);
+}
+function setFB(ok,msg){
+  const fb=document.getElementById('qfb');
+  if(fb){fb.textContent=(ok?'✓ ':'✗ ')+msg;fb.style.color=ok?'var(--green)':'var(--red)';}
+}
+function resetQuiz(){qi=0;qs=0;qa=[];renderQuiz();}
+window.ansQ=ansQ;window.ansTF=ansTF;window.ansFill=ansFill;window.resetQuiz=resetQuiz;
+
+// ══ STARS ══
+function setStar(n){
+  document.querySelectorAll('#exitStars .star').forEach((s,i)=>s.classList.toggle('lit',i<n));
+  const msgs=['Struggling — speak to your teacher','Getting there — review the vocabulary','OK — could use more practice','Good — confident with the basics','Excellent — ready for next lesson!'];
+  const lbl=document.getElementById('starLabel');
+  if(lbl)lbl.textContent=msgs[n-1];
+}
+window.setStar=setStar;
+
+// init first section phenom canvas if loaded
+setTimeout(()=>{ if(cur===1)initPhenom(); },100);
+
+// expose globals
+window.go=go;
+window.revealRQ=revealRQ;
+window.showPhenom=showPhenom;
+window.toggleVocab=toggleVocab;
+window.setMat=setMat;
+window.updateAngle=updateAngle;
+window.setStep=setStep;
+window.checkPredict=checkPredict;
+</script>
+</body>
+</html>
